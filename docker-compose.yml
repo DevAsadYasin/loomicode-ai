@@ -9,7 +9,11 @@ services:
       - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE}
       - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
       - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
+      # Public URL for webhooks (ngrok HTTPS base URL, no path)
       - WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      # Trust ngrok reverse proxy (fixes X-Forwarded-For / rate-limit errors)
+      - N8N_PROXY_HOPS=1
+      - N8N_PROTOCOL=https
       - GENERIC_TIMEZONE=UTC
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - GITHUB_TOKEN=${GITHUB_TOKEN}
