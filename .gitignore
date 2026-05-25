@@ -1,0 +1,42 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Local / private guides (setup lives in README only)
+project.md
+docs/
+
+# Local test sandbox (clone loomicode-test separately)
+test-repo/
+
+# n8n runtime data
+n8n-data/
+n8n_data/
+
+# Exported workflow backups (optional local copies)
+*.n8n.backup
+
+# Node
+node_modules/
+npm-debug.log
+package-lock.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs & temp
+*.log
+logs/
+tmp/
+.cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ngrok
+.ngrok/
