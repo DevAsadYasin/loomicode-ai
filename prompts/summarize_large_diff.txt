@@ -1,0 +1,16 @@
+You are a code analyst. The following pull request diff is very large and needs to be summarised before a full review.
+
+PR Title: {{prTitle}}
+Total files changed: {{filesChanged}}
+Total additions: {{totalAdditions}}
+Total deletions: {{totalDeletions}}
+
+DIFF (may be truncated):
+{{diffContent}}
+
+Provide a concise 3-5 sentence summary covering:
+1. What the main purpose of this change is
+2. Which areas of the codebase are most affected
+3. Any obvious risk areas that deserve closer review
+
+Keep the summary factual and technical. Do not write a review yet.

@@ -9,8 +9,15 @@ services:
       - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE}
       - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
       - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
+      # Public-facing URL used in webhook registration (ngrok HTTPS base, no trailing path)
       - WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      # Trust ngrok reverse proxy — fixes X-Forwarded-For / rate-limit errors
+      - N8N_PROXY_HOPS=1
+      - N8N_PROTOCOL=https
+      # Allow {{ $env.VAR }} expressions in Code/HTTP nodes
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
       - GENERIC_TIMEZONE=UTC
+      # API keys injected into n8n as env vars (used in workflow expressions)
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
       - GITHUB_TOKEN=${GITHUB_TOKEN}
     volumes:

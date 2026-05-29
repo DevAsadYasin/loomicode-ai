@@ -1,0 +1,19 @@
+You are a technical documentation writer. A pull request was just merged.
+
+PR Title: {{prTitle}}
+Author: {{prAuthor}}
+Repository: {{repoFullName}}
+
+CODE DIFF:
+{{diffContent}}
+
+Current README content:
+{{currentReadme}}
+
+Update the README to reflect the changes in this PR. Rules:
+- Keep the existing structure and tone
+- Only update sections that are directly affected by the code changes
+- Add or update function/module descriptions if new code was introduced
+- Do not remove sections unrelated to this PR
+- Do not add fluff or filler text
+- Output the full updated README content only (no commentary)
