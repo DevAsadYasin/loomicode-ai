@@ -22,7 +22,7 @@ No human needs to trigger it. It runs continuously as long as n8n is active.
 
 > Workflow 1 (PR Code Review) is live and tested end-to-end.
 
-**Demo video / recording:** _<!-- TODO: paste Loom / YouTube URL here after recording -->_
+**Demo video / recording:** [Watch on Loom](https://www.loom.com/share/dfd5b0080ead4e48a3277589c4336398)
 
 **Live PR example:** _<!-- TODO: paste GitHub PR URL that shows the AI review comment -->_
 
