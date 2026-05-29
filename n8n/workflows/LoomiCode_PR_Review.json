@@ -22,8 +22,11 @@
       },
       "type": "n8n-nodes-base.githubTrigger",
       "typeVersion": 1,
-      "position": [0, 0],
-      "id": "ce7cc7b0-037a-4ce2-8569-e74de3e6e93d",
+      "position": [
+        -800,
+        48
+      ],
+      "id": "fe66c7bd-472a-4151-a8b0-9a7b61d1ddbd",
       "name": "Github Trigger",
       "webhookId": "198eb1a7-8edb-4828-8f13-3ec484b3cfe4",
       "credentials": {
@@ -44,19 +47,22 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [208, 0],
-      "id": "866b4589-5931-4d37-a9f5-af1b944a596e",
+      "position": [
+        -592,
+        48
+      ],
+      "id": "535a6821-4e59-4057-a132-28da5cf7b054",
       "name": "Get PR Files",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
-      "onError": "continueErrorOutput",
       "credentials": {
         "githubApi": {
           "id": "4yaKhpfIA6gFMXD8",
           "name": "GitHub account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -64,8 +70,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [416, 0],
-      "id": "24d96fcc-6f47-485a-a3a6-5bb91482c2a1",
+      "position": [
+        -384,
+        48
+      ],
+      "id": "89b23979-6704-4acf-bd4b-c84a3e24ea62",
       "name": "Parse Diff"
     },
     {
@@ -74,7 +83,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "strict"
+            "typeValidation": "strict",
+            "version": 1
           },
           "conditions": [
             {
@@ -93,8 +103,11 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [624, 0],
-      "id": "if-has-code-files",
+      "position": [
+        -176,
+        48
+      ],
+      "id": "b42b3988-d38a-4143-b476-6b6de7d2fea4",
       "name": "Has Code Files?"
     },
     {
@@ -103,17 +116,20 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [832, 200],
-      "id": "no-code-files-notice",
+      "position": [
+        32,
+        240
+      ],
+      "id": "19b7fbc0-a22a-4944-b839-c3e84c7f2cb6",
       "name": "No Code Files Notice"
     },
     {
       "parameters": {
         "modelId": {
           "__rl": true,
-          "value": "claude-sonnet-4-20250514",
+          "value": "claude-sonnet-4-5-20250929",
           "mode": "list",
-          "cachedResultName": "claude-sonnet-4-20250514"
+          "cachedResultName": "claude-sonnet-4-5-20250929"
         },
         "messages": {
           "values": [
@@ -126,16 +142,19 @@
       },
       "type": "@n8n/n8n-nodes-langchain.anthropic",
       "typeVersion": 1,
-      "position": [832, -100],
-      "id": "0bb6c8ef-bb04-4c72-a266-a6eaf3aea7df",
+      "position": [
+        32,
+        -64
+      ],
+      "id": "3af03afe-9c8d-404a-94f6-d1c75ef896b3",
       "name": "Claude Review",
-      "onError": "continueRegularOutput",
       "credentials": {
         "anthropicApi": {
           "id": "9yxSUHQiXz3FJZTJ",
           "name": "Anthropic account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -143,8 +162,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1040, -100],
-      "id": "c74ba180-17c6-4f5e-be94-a81ef54c4719",
+      "position": [
+        240,
+        -64
+      ],
+      "id": "45eb4661-67b0-4d88-99b7-88444d7529ab",
       "name": "Format Comment"
     },
     {
@@ -154,16 +176,25 @@
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "sendBody": true,
-        "contentType": "json",
-        "body": "={{ JSON.stringify({ body: $json.comment_body }) }}",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "body",
+              "value": "={{ $json.comment_body }}"
+            }
+          ]
+        },
         "options": {
           "timeout": 30000
         }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [1248, 0],
-      "id": "c5b499bc-c46f-4841-b071-859bfa10a88b",
+      "position": [
+        448,
+        48
+      ],
+      "id": "42eefbe3-d257-44ba-855a-b71eb3edaf28",
       "name": "Post PR Comment",
       "retryOnFail": true,
       "maxTries": 2,
@@ -176,40 +207,102 @@
       }
     }
   ],
+  "pinData": {},
   "connections": {
     "Github Trigger": {
-      "main": [[{ "node": "Get PR Files", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Get PR Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Get PR Files": {
-      "main": [[{ "node": "Parse Diff", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Parse Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Parse Diff": {
-      "main": [[{ "node": "Has Code Files?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Has Code Files?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Has Code Files?": {
       "main": [
-        [{ "node": "Claude Review", "type": "main", "index": 0 }],
-        [{ "node": "No Code Files Notice", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Claude Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Code Files Notice",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Claude Review": {
-      "main": [[{ "node": "Format Comment", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Format Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "No Code Files Notice": {
-      "main": [[{ "node": "Post PR Comment", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Post PR Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Format Comment": {
-      "main": [[{ "node": "Post PR Comment", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Post PR Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
+  "versionId": "43db4786-e327-46ea-bace-7b22a329b3aa",
   "meta": {
-    "templateCredsSetupCompleted": false,
     "instanceId": "60dfc232dc952174433fdf94fd807f4f6d2c7c97fdabd1f3bb5f82617436ad96"
   },
+  "id": "hjFQZL8zPxiLGJpD",
   "tags": []
 }

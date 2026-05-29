@@ -18,26 +18,33 @@ When a pull request is opened or updated on a monitored GitHub repository, Loomi
 
 No human needs to trigger it. It runs continuously as long as n8n is active.
 
-## Demo
+## Live Demo
 
-> Workflow 1 (PR Code Review) is live and tested.
+> Workflow 1 (PR Code Review) is live and tested end-to-end.
 
-A pull request on this repo will receive an automated review comment like this:
+**Demo video / recording:** _<!-- TODO: paste Loom / YouTube URL here after recording -->_
+
+**Live PR example:** _<!-- TODO: paste GitHub PR URL that shows the AI review comment -->_
+
+Any pull request on this repo that touches a code file will automatically receive a structured AI review comment within ~30 seconds:
 
 ```
 ## 🤖 LoomiCode AI Review
 
 ### 🔴 Critical Issues
-...
+SQL injection vulnerability in /users endpoint — user input concatenated
+directly into query string. Use parameterised queries.
 
 ### 🟡 Warnings
-...
+- Unhandled promise rejection in DELETE /user/:id — missing try/catch.
+- Error stack trace exposed to client in /admin/config.
 
 ### ✅ What's Good
-...
+Route handlers are cleanly separated and the overall structure is readable.
 
 ### 💡 Suggestions
-...
+- Replace callback-based getUserOrders with async/await for clarity.
+- Extract magic numbers (0.9, 0.8, 0.95) into named discount constants.
 
 ---
 *Reviewed by LoomiCode AI*
@@ -89,7 +96,7 @@ loomicode-ai/
 ├── README.md                           # This file
 ├── n8n/
 │   ├── workflows/
-│   │   └── LoomiCode_PR_Review.json    # Importable workflow (export from n8n after setup)
+│   │   └── LoomiCode_PR_Review.json    # Final working workflow — import directly into n8n
 │   └── credentials-template/
 │       └── credentials.example.json   # Shows credential shape (no secrets)
 ├── prompts/
@@ -97,6 +104,7 @@ loomicode-ai/
 │   ├── docs_update.txt                 # Claude prompt for README auto-update (Workflow 2)
 │   └── summarize_large_diff.txt        # Prompt for large/complex diffs
 └── scripts/
+    ├── demo-app.js                     # Demo Express app with intentional issues (triggers a rich review)
     └── test-webhook.js                 # Manually fire a test webhook event
 ```
 
@@ -393,16 +401,19 @@ docker compose down && docker compose up -d   # restart (after .env changes)
 | n8n credentials (GitHub + Anthropic) | Done |
 | Workflow 1 — PR code review | Done — tested end-to-end |
 | Prompt templates | Done |
-| Test script | Done |
-| Workflow JSON export | Export after demo → `n8n/workflows/` |
+| Test script (`scripts/test-webhook.js`) | Done |
+| Demo file (`scripts/demo-app.js`) | Done — triggers a rich multi-category review |
+| Workflow JSON export (`n8n/workflows/`) | Done |
+| Demo recording / URL | TODO — record and add link above |
 | Workflow 2 — docs auto-update | Planned |
 
 ## Roadmap
 
 - [x] Workflow 1 — automated PR code review
-- [ ] Export workflow JSON → `n8n/workflows/LoomiCode_PR_Review.json`
+- [x] Export workflow JSON → `n8n/workflows/LoomiCode_PR_Review.json`
+- [x] Demo app file with intentional issues
+- [ ] Record demo and add URL to README
 - [ ] Workflow 2 — auto-update README on merge
-- [ ] Add demo screenshot to repo
 
 ## Author
 
