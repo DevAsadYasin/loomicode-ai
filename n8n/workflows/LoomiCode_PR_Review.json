@@ -1,0 +1,215 @@
+{
+  "name": "LoomiCode-AI",
+  "nodes": [
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "DevAsadYasin",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "loomicode-ai",
+          "mode": "list",
+          "cachedResultName": "loomicode-ai",
+          "cachedResultUrl": "https://github.com/DevAsadYasin/loomicode-ai"
+        },
+        "events": [
+          "pull_request"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "id": "ce7cc7b0-037a-4ce2-8569-e74de3e6e93d",
+      "name": "Github Trigger",
+      "webhookId": "198eb1a7-8edb-4828-8f13-3ec484b3cfe4",
+      "credentials": {
+        "githubApi": {
+          "id": "4yaKhpfIA6gFMXD8",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $json.body.repository.full_name }}/pulls/{{ $json.body.number }}/files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [208, 0],
+      "id": "866b4589-5931-4d37-a9f5-af1b944a596e",
+      "name": "Get PR Files",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "githubApi": {
+          "id": "4yaKhpfIA6gFMXD8",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// PII note: PR diffs may contain emails, tokens or secrets in patches.\n// We only process code files (.js/.ts/.py etc.) and truncate patches at\n// 3000 chars per file to limit exposure of any sensitive content.\n\nconst trigger = $('Github Trigger').first().json;\nconst root = trigger.body;\n\nconst pr = root.pull_request || {};\nconst repo = root.repository || {};\n\nconst prNumber = root.number;\nconst prTitle = pr.title || 'Untitled PR';\nconst prAuthor = pr.user?.login || 'unknown';\nconst repoFullName = repo.full_name || '';\n\n// Normalize Get PR Files output: multiple items OR single array\nconst inputItems = $input.all();\nlet fileList = [];\n\nif (inputItems.length > 1) {\n  fileList = inputItems.map((item) => item.json);\n} else if (inputItems.length === 1) {\n  const raw = inputItems[0].json;\n  if (Array.isArray(raw)) {\n    fileList = raw;\n  } else if (raw?.filename) {\n    fileList = [raw];\n  }\n}\n\n// Filter to code files only — ignores lock files, build output, secrets\nconst ignoredPaths = ['node_modules', 'dist/', 'build/', '.lock', 'package-lock'];\nconst codeExtensions = ['.js', '.ts', '.jsx', '.tsx', '.py', '.go', '.java', '.rb', '.php', '.cs', '.cpp', '.c', '.rs'];\n\nconst codeFiles = fileList.filter((f) => {\n  const filename = f.filename || '';\n  const isIgnored = ignoredPaths.some((p) => filename.includes(p));\n  const isCode = codeExtensions.some((ext) => filename.endsWith(ext));\n  return !isIgnored && isCode;\n});\n\nlet diffContent = '';\nlet totalAdditions = 0;\nlet totalDeletions = 0;\n\nfor (const f of codeFiles) {\n  totalAdditions += f.additions || 0;\n  totalDeletions += f.deletions || 0;\n  diffContent += `\\n### File: ${f.filename}\\n`;\n  diffContent += `Status: ${f.status} | +${f.additions || 0} -${f.deletions || 0}\\n`;\n  if (f.patch) {\n    const patch =\n      f.patch.length > 3000\n        ? f.patch.substring(0, 3000) + '\\n...[truncated for token limit]'\n        : f.patch;\n    diffContent += '```diff\\n' + patch + '\\n```\\n';\n  }\n}\n\nreturn [\n  {\n    json: {\n      prNumber,\n      prTitle,\n      prAuthor,\n      repoFullName,\n      filesChanged: codeFiles.length,\n      totalAdditions,\n      totalDeletions,\n      diffContent: diffContent.trim() || 'No code file changes detected.',\n      rawFiles: codeFiles.map((f) => f.filename),\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [416, 0],
+      "id": "24d96fcc-6f47-485a-a3a6-5bb91482c2a1",
+      "name": "Parse Diff"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-code-files",
+              "leftValue": "={{ $json.filesChanged }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [624, 0],
+      "id": "if-has-code-files",
+      "name": "Has Code Files?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// No reviewable code files in this PR — post a friendly notice instead\nconst trigger = $('Github Trigger').first().json;\nconst root = trigger.body;\n\nreturn [\n  {\n    json: {\n      comment_body: '## 🤖 LoomiCode AI Review\\n\\nNo code files were detected in this PR (changes are limited to docs, config, or assets).\\n\\n*Reviewed by LoomiCode AI*',\n      prNumber: root.number,\n      repoFullName: root.repository.full_name,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [832, 200],
+      "id": "no-code-files-notice",
+      "name": "No Code Files Notice"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-sonnet-4-20250514",
+          "mode": "list",
+          "cachedResultName": "claude-sonnet-4-20250514"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert code reviewer. A developer submitted a pull request.\n\nPR Title: {{ $json.prTitle }}\nAuthor: {{ $json.prAuthor }}\nRepository: {{ $json.repoFullName }}\nFiles Changed (code only): {{ $json.filesChanged }}\n\nCODE DIFF:\n{{ $json.diffContent }}\n\nWrite a GitHub PR review comment in Markdown. Use exactly this structure:\n\n## 🤖 LoomiCode AI Review\n\n### 🔴 Critical Issues\n(Security vulnerabilities, exposed secrets, SQL injection, data loss risks. If none: None found ✅)\n\n### 🟡 Warnings\n(Logic errors, performance issues, missing error handling, code smell)\n\n### ✅ What's Good\n(At least one specific positive point about the code changes)\n\n### 💡 Suggestions\n(Specific, actionable improvements with brief examples where helpful)\n\n---\n*Reviewed by LoomiCode AI*"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [832, -100],
+      "id": "0bb6c8ef-bb04-4c72-a266-a6eaf3aea7df",
+      "name": "Claude Review",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "anthropicApi": {
+          "id": "9yxSUHQiXz3FJZTJ",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract review text from Claude response — falls back gracefully if Claude fails\ntry {\n  const claudeResponse = $input.first().json;\n\n  // Handle Claude API error response\n  if (claudeResponse.error) {\n    throw new Error(`Claude API error: ${claudeResponse.error.message || JSON.stringify(claudeResponse.error)}`);\n  }\n\n  if (!claudeResponse.content || !claudeResponse.content[0]) {\n    throw new Error('Claude returned an empty response');\n  }\n\n  const reviewText = claudeResponse.content[0].text;\n  const trigger = $('Github Trigger').first().json;\n  const root = trigger.body;\n\n  return [\n    {\n      json: {\n        comment_body: reviewText,\n        prNumber: root.number,\n        repoFullName: root.repository.full_name,\n      },\n    },\n  ];\n} catch (err) {\n  // Fail gracefully: post error notice on the PR so it doesn't silently fail\n  const trigger = $('Github Trigger').first().json;\n  const root = trigger.body;\n  return [\n    {\n      json: {\n        comment_body: `## 🤖 LoomiCode AI Review\\n\\n⚠️ Review could not be completed: ${err.message}\\n\\n*LoomiCode AI — please retry or check n8n logs*`,\n        prNumber: root.number,\n        repoFullName: root.repository.full_name,\n      },\n    },\n  ];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1040, -100],
+      "id": "c74ba180-17c6-4f5e-be94-a81ef54c4719",
+      "name": "Format Comment"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{ $json.repoFullName }}/issues/{{ $json.prNumber }}/comments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={{ JSON.stringify({ body: $json.comment_body }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1248, 0],
+      "id": "c5b499bc-c46f-4841-b071-859bfa10a88b",
+      "name": "Post PR Comment",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "githubApi": {
+          "id": "4yaKhpfIA6gFMXD8",
+          "name": "GitHub account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Github Trigger": {
+      "main": [[{ "node": "Get PR Files", "type": "main", "index": 0 }]]
+    },
+    "Get PR Files": {
+      "main": [[{ "node": "Parse Diff", "type": "main", "index": 0 }]]
+    },
+    "Parse Diff": {
+      "main": [[{ "node": "Has Code Files?", "type": "main", "index": 0 }]]
+    },
+    "Has Code Files?": {
+      "main": [
+        [{ "node": "Claude Review", "type": "main", "index": 0 }],
+        [{ "node": "No Code Files Notice", "type": "main", "index": 0 }]
+      ]
+    },
+    "Claude Review": {
+      "main": [[{ "node": "Format Comment", "type": "main", "index": 0 }]]
+    },
+    "No Code Files Notice": {
+      "main": [[{ "node": "Post PR Comment", "type": "main", "index": 0 }]]
+    },
+    "Format Comment": {
+      "main": [[{ "node": "Post PR Comment", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "60dfc232dc952174433fdf94fd807f4f6d2c7c97fdabd1f3bb5f82617436ad96"
+  },
+  "tags": []
+}
